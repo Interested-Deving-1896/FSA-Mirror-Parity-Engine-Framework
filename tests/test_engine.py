@@ -40,6 +40,32 @@ class EngineTests(unittest.TestCase):
         report = analyze(snapshot, self.policy)
         self.assertEqual(report["overall_status"], "needs_review")
 
+    def test_duplicate_observations_from_one_provider_do_not_satisfy_quorum(self):
+        observation = {
+            "provider_id": "same-provider",
+            "identity": {"host": "gitlab.com", "namespace": "g", "repository": "r", "ref": "main"},
+            "digest": "a" * 64,
+            "authority": "fsa_canonical"
+        }
+        report = analyze({"observations": [observation, dict(observation)]}, self.policy)
+        self.assertEqual(report["overall_status"], "incomplete")
+        self.assertEqual(report["objects"][0]["status"], "incomplete")
+        self.assertEqual(report["objects"][0]["reason"], "insufficient_provider_observations")
+        self.assertEqual(report["objects"][0]["observation_count"], 2)
+        self.assertEqual(report["objects"][0]["distinct_provider_count"], 1)
+
+    def test_distinct_providers_satisfy_quorum(self):
+        observation = {
+            "provider_id": "provider-one",
+            "identity": {"host": "gitlab.com", "namespace": "g", "repository": "r", "ref": "main"},
+            "digest": "a" * 64,
+            "authority": "fsa_canonical"
+        }
+        second = dict(observation, provider_id="provider-two")
+        report = analyze({"observations": [observation, second]}, self.policy)
+        self.assertEqual(report["overall_status"], "equal")
+        self.assertEqual(report["objects"][0]["distinct_provider_count"], 2)
+
     def test_incomplete_observation_is_reported(self):
         report = analyze({"observations":[{"provider_id":"gitlab"}]}, self.policy)
         self.assertEqual(report["overall_status"], "incomplete")
