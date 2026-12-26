@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fsa-mpef.invalid/schemas/parity-policy.schema.json",
+  "title": "FSA-MPEF parity policy",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "policy_id", "minimum_observations", "allowed_authorities", "provider_writes_enabled", "approval_required"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "policy_id": {"type": "string", "minLength": 1},
+    "required_fields": {"type": "array", "items": {"type": "string"}},
+    "minimum_observations": {"type": "integer", "minimum": 2},
+    "allowed_authorities": {"type": "array", "items": {"type": "string"}},
+    "automatic_conflict_resolution": {"const": false},
+    "provider_writes_enabled": {"const": false},
+    "approval_required": {"const": true}
+  }
+}

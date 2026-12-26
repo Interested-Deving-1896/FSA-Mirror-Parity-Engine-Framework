@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0",
+  "adapter_id": "gitlab.fork-sync-all",
+  "provider_type": "gitlab",
+  "display_name": "Fork-Sync-All GitLab adapter",
+  "source": {
+    "repository": "Interested-Deving-1896/fork-sync-all-gitlab",
+    "url": "https://github.com/Interested-Deving-1896/fork-sync-all-gitlab",
+    "branch": "unified/osp-ooc-global-root",
+    "pin_kind": "branch+commit",
+    "immutable_commit": "d971d675635b4ecea1bc2d84722bbe9161cb3d75"
+  },
+  "initial_capabilities": [
+    "repository_identity_contract",
+    "ref_identity_contract",
+    "captured_snapshot_ingestion"
+  ],
+  "enabled_capabilities": [
+    "offline_fixture_analysis"
+  ],
+  "disabled_capabilities": [
+    "live_discovery",
+    "credential_access",
+    "repository_write",
+    "ref_write",
+    "mirror_creation",
+    "mirror_propagation",
+    "conflict_resolution",
+    "pipeline_dispatch"
+  ],
+  "trust": {
+    "source_commit_sha_verified": true,
+    "requires_immutable_commit_before_live_execution": true
+  },
+  "execution": {
+    "enabled": false,
+    "read_only": true,
+    "dry_run_only": true
+  }
+}

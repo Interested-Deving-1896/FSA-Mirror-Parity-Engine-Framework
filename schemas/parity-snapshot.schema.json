@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fsa-mpef.invalid/schemas/parity-snapshot.schema.json",
+  "title": "FSA-MPEF parity observation snapshot",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "snapshot_id", "observations"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "snapshot_id": {"type": "string", "minLength": 1},
+    "captured_at": {"type": "string"},
+    "observations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["provider_id", "identity", "digest", "authority"],
+        "properties": {
+          "provider_id": {"type": "string", "minLength": 1},
+          "identity": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["host", "namespace", "repository", "ref"],
+            "properties": {
+              "host": {"type": "string", "minLength": 1},
+              "namespace": {"type": "string", "minLength": 1},
+              "repository": {"type": "string", "minLength": 1},
+              "ref": {"type": "string", "minLength": 1}
+            }
+          },
+          "digest": {"type": "string", "pattern": "^[a-fA-F0-9]{64}$"},
+          "digest_algorithm": {"const": "sha256"},
+          "authority": {"type": "string", "minLength": 1},
+          "origin_id": {"type": "string"},
+          "source_commit": {"type": "string"},
+          "evidence": {"type": "object"}
+        }
+      }
+    }
+  }
+}

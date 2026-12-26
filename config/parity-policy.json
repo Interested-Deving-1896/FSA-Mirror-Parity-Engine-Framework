@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "policy_id": "fsa-mpef-default-read-only",
+  "required_fields": ["provider_id", "identity", "digest", "authority"],
+  "minimum_observations": 2,
+  "allowed_authorities": ["fsa_canonical", "external_provider"],
+  "automatic_conflict_resolution": false,
+  "provider_writes_enabled": false,
+  "approval_required": true
+}
