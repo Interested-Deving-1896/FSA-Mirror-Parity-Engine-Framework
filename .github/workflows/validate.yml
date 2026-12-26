@@ -21,6 +21,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
+          ref: dev/gitlab-first-parity-foundation
+          fetch-depth: 1
           persist-credentials: false
       - name: Set up Python
         uses: actions/setup-python@v5
