@@ -85,3 +85,8 @@ No status implies that a real remote mirror has been inspected unless the report
 ## Development
 
 Run tests with `python3 -m unittest discover -s tests -v`. Contributions should add fixtures for new behavior, preserve deterministic output, avoid provider credentials, and keep provider writes disabled until separately authorized and reviewed.
+
+
+## Origin-chain and echo-loop evidence
+
+MPEF includes a fixture-driven offline lineage analyzer in `fsa_mpef/origin_graph.py`. It identifies duplicate directed edges, graph cycles, and incomplete records. It never selects a canonical source or performs repair. See [origin-chain analysis](docs/origin-chain-analysis.md) and the [evidence schema](schemas/origin-graph-evidence.schema.json).
