@@ -2,6 +2,8 @@ import json
 import unittest
 from pathlib import Path
 
+import jsonschema
+
 from fsa_mpef.engine import analyze
 
 ROOT = Path(__file__).parent
@@ -12,6 +14,16 @@ def fixture(name):
 
 
 class FsaContractTests(unittest.TestCase):
+    def test_invocation_and_report_fixtures_match_json_schemas(self):
+        schema_dir = ROOT.parent / "schemas"
+        invocation_schema = json.loads((schema_dir / "fsa-invocation.schema.json").read_text(encoding="utf-8"))
+        report_schema = json.loads((schema_dir / "fsa-report-envelope.schema.json").read_text(encoding="utf-8"))
+        resolver = jsonschema.RefResolver(base_uri=schema_dir.as_uri() + "/", referrer=invocation_schema)
+        jsonschema.Draft202012Validator.check_schema(invocation_schema)
+        jsonschema.Draft202012Validator.check_schema(report_schema)
+        jsonschema.validate(fixture("fsa-invocation-v1.json"), invocation_schema, resolver=resolver)
+        jsonschema.validate(fixture("fsa-report-envelope-v1.json"), report_schema)
+
     def test_invocation_fixture_is_v1_offline_only(self):
         request = fixture("fsa-invocation-v1.json")
         self.assertEqual(request["contract_version"], "1.0")
