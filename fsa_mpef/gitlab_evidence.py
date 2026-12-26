@@ -51,6 +51,8 @@ def to_observations(envelope: dict[str, Any]) -> dict[str, Any]:
     observations = []
     for index, record in enumerate(envelope["records"]):
         if not isinstance(record, dict): raise ValueError(f"record_{index}_must_be_object")
+        if not isinstance(record.get("project_path"), str) or "/" not in record["project_path"].strip("/"):
+            raise ValueError(f"record_{index}_project_path_must_include_namespace")
         missing = [field for field in ("project_path", "ref", "sha256") if not record.get(field)]
         if missing: raise ValueError(f"record_{index}_missing_{','.join(missing)}")
         path = record["project_path"]
