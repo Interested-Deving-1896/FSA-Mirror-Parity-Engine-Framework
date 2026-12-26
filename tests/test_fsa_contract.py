@@ -18,7 +18,13 @@ class FsaContractTests(unittest.TestCase):
         schema_dir = ROOT.parent / "schemas"
         invocation_schema = json.loads((schema_dir / "fsa-invocation.schema.json").read_text(encoding="utf-8"))
         report_schema = json.loads((schema_dir / "fsa-report-envelope.schema.json").read_text(encoding="utf-8"))
-        resolver = jsonschema.RefResolver(base_uri=schema_dir.as_uri() + "/", referrer=invocation_schema)
+        store = {
+            "https://fsa-mpef.invalid/schemas/parity-snapshot.schema.json":
+                json.loads((schema_dir / "parity-snapshot.schema.json").read_text(encoding="utf-8")),
+            "https://fsa-mpef.invalid/schemas/parity-policy.schema.json":
+                json.loads((schema_dir / "parity-policy.schema.json").read_text(encoding="utf-8")),
+        }
+        resolver = jsonschema.RefResolver.from_schema(invocation_schema, store=store)
         jsonschema.Draft202012Validator.check_schema(invocation_schema)
         jsonschema.Draft202012Validator.check_schema(report_schema)
         jsonschema.validate(fixture("fsa-invocation-v1.json"), invocation_schema, resolver=resolver)
@@ -55,6 +61,17 @@ class FsaContractTests(unittest.TestCase):
         request = fixture("fsa-invocation-v1.json")
         request["operation"] = "apply_plan"
         self.assertNotEqual(request["operation"], "analyze_snapshot")
+        schema_dir = ROOT.parent / "schemas"
+        schema = json.loads((schema_dir / "fsa-invocation.schema.json").read_text(encoding="utf-8"))
+        store = {
+            "https://fsa-mpef.invalid/schemas/parity-snapshot.schema.json":
+                json.loads((schema_dir / "parity-snapshot.schema.json").read_text(encoding="utf-8")),
+            "https://fsa-mpef.invalid/schemas/parity-policy.schema.json":
+                json.loads((schema_dir / "parity-policy.schema.json").read_text(encoding="utf-8")),
+        }
+        resolver = jsonschema.RefResolver.from_schema(schema, store=store)
+        with self.assertRaises(jsonschema.ValidationError):
+            jsonschema.validate(request, schema, resolver=resolver)
         self.assertFalse(request["authorization"]["provider_writes"])
 
 
