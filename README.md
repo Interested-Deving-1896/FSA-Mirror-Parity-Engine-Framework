@@ -4,21 +4,21 @@ A provider-neutral framework for observing, comparing, validating, and planning 
 
 **Initial provider:** GitLab  
 **Adapter source:** [Interested-Deving-1896/fork-sync-all-gitlab](https://github.com/Interested-Deving-1896/fork-sync-all-gitlab)  
-**Pinned adapter branch:** `unified/osp-ooc-global-root`  
+**Pinned adapter branch:** unified/osp-ooc-global-root  
 **Framework status:** foundational, offline-only implementation
 
 ## Scope
 
-FSA-MPEF separates platform-neutral parity logic from provider-specific adapters. The first increment establishes:
+FSA-MPEF separates platform-neutral parity logic from provider-specific adapters. The implementation includes:
 
-- a versioned observation snapshot contract;
-- a GitLab adapter registration pinned to the requested source repository and branch;
-- deterministic, offline comparison of repository/ref observations;
+- versioned observation snapshot, policy, FSA invocation, and captured GitLab evidence contracts;
+- a GitLab adapter registration tied to the audited source repository and branch;
+- deterministic offline comparison of repository/ref observations;
+- fixture-backed evidence normalization with pagination completeness, provenance, and key-based credential redaction;
 - fail-closed handling of missing authority, incomplete evidence, and conflicting digests;
-- machine-readable reports and fixture-backed tests;
 - read-only CI validation.
 
-This framework does **not** currently connect to GitLab, fetch credentials, enumerate live projects, push refs, create mirrors, resolve conflicts automatically, or activate production workflows.
+The evidence adapter consumes captured JSON only. It does not connect to GitLab, fetch credentials, enumerate live projects, push refs, create mirrors, resolve conflicts automatically, or activate production workflows.
 
 ## Architecture
 
@@ -33,7 +33,7 @@ Fork-Sync-All (orchestrator / policy authority)
        v
   Git-platform adapter contract
        |
-       +-- GitLab (phase 1; pinned source branch)
+       +-- GitLab (offline evidence contract; no live collector)
        +-- future providers (not enabled)
 ```
 
@@ -41,7 +41,7 @@ FSA remains responsible for orchestration, authorization, and existing mirror-ch
 
 ## Quick start
 
-Requires Python 3.11+. The runtime uses only the standard library; schema/conformance tests require `jsonschema` (`python -m pip install 'jsonschema>=4.22,<5'`).
+Requires Python 3.11+. The runtime uses only the standard library; schema/conformance tests require jsonschema (`python -m pip install 'jsonschema>=4.22,<5'`).
 
 ```sh
 python3 -m unittest discover -s tests -v
@@ -56,6 +56,8 @@ The command reads local JSON only and emits a report. It never contacts a provid
 
 - [Architecture and trust boundaries](docs/architecture.md)
 - [Adapter contract](docs/adapter-contract.md)
+- [GitLab evidence envelope](docs/gitlab-evidence-contract.md)
+- [GitLab evidence schema](schemas/gitlab-evidence-envelope.schema.json)
 - [FSA invocation/report contract v1](docs/fsa-invocation-contract.md)
 - [FSA invocation schema](schemas/fsa-invocation.schema.json)
 - [FSA report envelope schema](schemas/fsa-report-envelope.schema.json)
@@ -68,15 +70,15 @@ The command reads local JSON only and emits a report. It never contacts a provid
 
 ## Source pinning
 
-The GitLab adapter registration names the exact repository and branch requested by the project owner. A branch name is a movable Git ref, not an immutable content pin. Before any live adapter execution is considered, record and verify the source commit SHA and establish an update-review process. This repository deliberately does not infer or fabricate that SHA.
+A branch is a movable Git ref, not an immutable content pin. Before any live adapter execution is considered, record and verify the source commit SHA and establish an update-review process. The source pin does not authorize execution.
 
 ## Status vocabulary
 
-- `equal`: all comparable observations agree.
-- `divergent`: comparable observations disagree.
-- `incomplete`: required observations or evidence are missing.
-- `needs_review`: authority is missing/ambiguous or evidence conflicts.
-- `blocked`: policy or safety preconditions prevent a plan.
+- equal: all comparable observations agree.
+- divergent: comparable observations disagree.
+- incomplete: required observations or evidence are missing.
+- needs_review: authority is missing/ambiguous or evidence conflicts.
+- blocked: policy or safety preconditions prevent a plan.
 
 No status implies that a real remote mirror has been inspected unless the report contains authenticated, complete provider evidence. The current CLI accepts captured fixtures only.
 
