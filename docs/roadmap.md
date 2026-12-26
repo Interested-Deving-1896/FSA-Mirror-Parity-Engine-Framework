@@ -5,6 +5,7 @@
 - [x] GitLab adapter registration pinned to the requested branch and verified immutable source commit
 - [x] Offline deterministic digest/authority comparison
 - [x] Fixture tests for equal, divergent, incomplete, and ambiguous authority
+- [x] Minimum observation quorum counts distinct providers, not repeated rows
 - [x] Read-only CI validation
 
 ## Phase 2 — adapter verification and read-only discovery
