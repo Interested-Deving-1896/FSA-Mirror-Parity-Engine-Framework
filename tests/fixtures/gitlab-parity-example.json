@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "snapshot_id": "fixture-gitlab-github-equal-001",
+  "captured_at": "2026-12-26T00:00:00Z",
+  "observations": [
+    {
+      "provider_id": "gitlab-primary",
+      "identity": {"host": "gitlab.com", "namespace": "openos-project", "repository": "fork-sync-all-gitlab", "ref": "refs/heads/main"},
+      "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "digest_algorithm": "sha256",
+      "authority": "fsa_canonical",
+      "origin_id": "fsa:fork-sync-all-gitlab"
+    },
+    {
+      "provider_id": "github-adapter-source",
+      "identity": {"host": "gitlab.com", "namespace": "openos-project", "repository": "fork-sync-all-gitlab", "ref": "refs/heads/main"},
+      "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "digest_algorithm": "sha256",
+      "authority": "fsa_canonical",
+      "origin_id": "fsa:fork-sync-all-gitlab"
+    }
+  ]
+}
