@@ -4,7 +4,7 @@ The `fsa_mpef.origin_graph.analyze_origin_graph` function consumes captured edge
 
 ## Findings
 
-- `clear`: no duplicate directed edges, cycles, or malformed records were observed in the supplied evidence. An empty graph is structurally clear but proves nothing; callers must check `edge_count`.
+- `clear`: no duplicate directed edges or cycles were observed in non-empty, structurally valid supplied evidence. Empty evidence is `incomplete`.
 - `echo_detected`: the same directed provider/commit edge occurs more than once.
 - `cycle_detected`: a directed cycle exists in the captured lineage graph.
 - `incomplete`: one or more records lack required lineage fields. This status takes precedence and fails closed.
