@@ -1,0 +1,19 @@
+{
+  "evidence_id": "origin-cycle-v1",
+  "edges": [
+    {
+      "source_provider_id": "gitlab-a",
+      "source_commit": "a1",
+      "target_provider_id": "github",
+      "target_commit": "b1",
+      "origin_id": "origin-1"
+    },
+    {
+      "source_provider_id": "github",
+      "source_commit": "b1",
+      "target_provider_id": "gitlab-a",
+      "target_commit": "a1",
+      "origin_id": "origin-2"
+    }
+  ]
+}
