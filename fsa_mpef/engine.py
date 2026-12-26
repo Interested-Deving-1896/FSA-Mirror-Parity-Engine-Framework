@@ -64,7 +64,7 @@ def analyze(snapshot: dict[str, Any], policy: dict[str, Any]) -> dict[str, Any]:
         elif len(authorities) != 1 or authorities[0] not in policy.get("allowed_authorities", []):
             status = "needs_review"
             reason = "authority_missing_ambiguous_or_unrecognized"
-        elif len(items) < policy.get("minimum_observations", 2):
+        elif len(providers) < policy.get("minimum_observations", 2):
             status = "incomplete"
             reason = "insufficient_provider_observations"
         else:
@@ -79,6 +79,7 @@ def analyze(snapshot: dict[str, Any], policy: dict[str, Any]) -> dict[str, Any]:
             },
             "providers": providers,
             "observation_count": len(items),
+            "distinct_provider_count": len(providers),
             "digests": digests,
             "declared_authorities": authorities,
             "status": status,
