@@ -1,5 +1,11 @@
+import json
 import unittest
+from pathlib import Path
+import jsonschema
 from fsa_mpef.origin_graph import analyze_origin_graph
+
+ROOT = Path(__file__).parent
+SCHEMA = json.loads((ROOT.parent / "schemas" / "origin-graph-evidence.schema.json").read_text(encoding="utf-8"))
 
 
 def edge(sp, sc, tp, tc, origin="origin-1"):
@@ -39,10 +45,16 @@ class OriginGraphTests(unittest.TestCase):
         self.assertEqual(report["valid_edge_count"], 1)
         self.assertTrue(report["findings"])
 
-    def test_empty_graph_is_clear_but_has_no_evidence(self):
+    def test_empty_graph_is_incomplete(self):
         report = analyze_origin_graph({"edges": []})
-        self.assertEqual(report["status"], "clear")
+        self.assertEqual(report["status"], "incomplete")
         self.assertEqual(report["edge_count"], 0)
+
+    def test_fixtures_validate_against_schema(self):
+        for name in ("origin-graph-clean.json", "origin-graph-echo.json", "origin-graph-cycle.json", "origin-graph-incomplete.json"):
+            with self.subTest(fixture=name):
+                fixture = json.loads((ROOT / "fixtures" / name).read_text(encoding="utf-8"))
+                jsonschema.validate(fixture, SCHEMA)
 
     def test_non_array_edges_rejected(self):
         with self.assertRaises(ValueError):
