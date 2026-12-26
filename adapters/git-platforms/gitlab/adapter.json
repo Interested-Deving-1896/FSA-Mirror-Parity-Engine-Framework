@@ -7,8 +7,8 @@
     "repository": "Interested-Deving-1896/fork-sync-all-gitlab",
     "url": "https://github.com/Interested-Deving-1896/fork-sync-all-gitlab",
     "branch": "unified/osp-ooc-global-root",
-    "pin_kind": "branch",
-    "immutable_commit": null
+    "pin_kind": "branch+commit",
+    "immutable_commit": "d971d675635b4ecea1bc2d84722bbe9161cb3d75"
   },
   "initial_capabilities": [
     "repository_identity_contract",
@@ -29,7 +29,7 @@
     "pipeline_dispatch"
   ],
   "trust": {
-    "source_commit_sha_verified": false,
+    "source_commit_sha_verified": true,
     "requires_immutable_commit_before_live_execution": true
   },
   "execution": {
