@@ -8,8 +8,8 @@
 - [x] Read-only CI validation
 
 ## Phase 2 — adapter verification and read-only discovery
-- [ ] Resolve and record immutable GitLab adapter source commit
-- [ ] Review complete adapter source tree and capability inventory
+- [x] Resolve and record immutable GitLab adapter source commit
+- [x] Review complete adapter source tree and capability inventory
 - [ ] Implement bounded GitLab read-only collector behind explicit opt-in
 - [ ] Add pagination completeness, freshness, redaction, and API error fixtures
 - [x] Verify policy and valid snapshot schemas with JSON Schema validator in CI
