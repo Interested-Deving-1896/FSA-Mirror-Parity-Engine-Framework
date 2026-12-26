@@ -32,7 +32,7 @@ class SchemaTests(unittest.TestCase):
         self.assertTrue(adapter["trust"]["source_commit_sha_verified"])
         self.assertFalse(adapter["execution"]["enabled"])
         self.assertTrue(adapter["execution"]["read_only"])
-        self.assertEqual(adapter["enabled_capabilities"], ["offline_fixture_analysis"])\n        self.assertFalse(adapter["execution"]["dry_run_only"] is False)
+        self.assertEqual(adapter["enabled_capabilities"], ["offline_fixture_analysis"])\n        self.assertTrue(adapter["execution"]["dry_run_only"])
         self.assertIn("credential_access", adapter["disabled_capabilities"])
         self.assertIn("repository_write", adapter["disabled_capabilities"])
         self.assertIn("pipeline_dispatch", adapter["disabled_capabilities"])
