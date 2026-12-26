@@ -2,7 +2,7 @@
 
 ## Phase 1 — completed foundation in this branch
 - [x] Provider-neutral snapshot and policy schemas
-- [x] GitLab adapter registration pinned to the requested branch name
+- [x] GitLab adapter registration pinned to the requested branch and verified immutable source commit
 - [x] Offline deterministic digest/authority comparison
 - [x] Fixture tests for equal, divergent, incomplete, and ambiguous authority
 - [x] Read-only CI validation
@@ -12,7 +12,7 @@
 - [ ] Review complete adapter source tree and capability inventory
 - [ ] Implement bounded GitLab read-only collector behind explicit opt-in
 - [ ] Add pagination completeness, freshness, redaction, and API error fixtures
-- [ ] Verify snapshot schema against JSON Schema validator in CI
+- [x] Verify policy and valid snapshot schemas with JSON Schema validator in CI
 
 ## Phase 3 — parity and reconciliation planning
 - [ ] Add origin/ancestry graph and echo-loop signals
