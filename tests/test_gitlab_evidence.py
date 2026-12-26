@@ -1,0 +1,49 @@
+import json
+import unittest
+from pathlib import Path
+from fsa_mpef.gitlab_evidence import redact, to_observations, validate_evidence
+
+ROOT = Path(__file__).parent
+def fixture(name):
+    return json.loads((ROOT / "fixtures" / name).read_text(encoding="utf-8"))
+
+class GitLabEvidenceTests(unittest.TestCase):
+    def test_complete_fixture_normalizes_with_provenance(self):
+        evidence = fixture("gitlab-evidence-complete.json")
+        self.assertEqual(validate_evidence(evidence), [])
+        obs = to_observations(evidence)["observations"][0]
+        self.assertEqual(obs["provider_id"], "gitlab")
+        self.assertEqual(obs["identity"]["namespace"], "openos-project")
+        self.assertEqual(obs["source_commit"], "d971d675635b4ecea1bc2d84722bbe9161cb3d75")
+        self.assertEqual(obs["evidence"]["capture_id"], evidence["capture_id"])
+
+    def test_partial_capture_is_not_promoted(self):
+        evidence = fixture("gitlab-evidence-partial.json")
+        self.assertEqual(validate_evidence(evidence), [])
+        with self.assertRaisesRegex(ValueError, "incomplete"): to_observations(evidence)
+
+    def test_complete_capture_rejects_unfinished_pagination(self):
+        evidence = fixture("gitlab-evidence-complete.json")
+        evidence["pagination"]["has_more"] = True
+        self.assertIn("complete_capture_cannot_have_more_pages", validate_evidence(evidence))
+
+    def test_complete_capture_rejects_collection_errors(self):
+        evidence = fixture("gitlab-evidence-complete.json")
+        evidence["errors"] = [{"code": "timeout"}]
+        self.assertIn("complete_capture_cannot_contain_collection_errors", validate_evidence(evidence))
+
+    def test_commit_id_is_not_used_as_digest(self):
+        evidence = fixture("gitlab-evidence-complete.json")
+        del evidence["records"][0]["sha256"]
+        with self.assertRaisesRegex(ValueError, "sha256"): to_observations(evidence)
+
+    def test_redaction_is_recursive_and_non_mutating(self):
+        value = {"private_token": "secret", "nested": {"Authorization": "Bearer secret", "ok": 1}}
+        safe = redact(value)
+        self.assertEqual(safe["private_token"], "[REDACTED]")
+        self.assertEqual(safe["nested"]["Authorization"], "[REDACTED]")
+        self.assertEqual(safe["nested"]["ok"], 1)
+        self.assertEqual(value["private_token"], "secret")
+
+if __name__ == "__main__":
+    unittest.main()
