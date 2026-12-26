@@ -56,6 +56,9 @@ The command reads local JSON only and emits a report. It never contacts a provid
 
 - [Architecture and trust boundaries](docs/architecture.md)
 - [Adapter contract](docs/adapter-contract.md)
+- [FSA invocation/report contract v1](docs/fsa-invocation-contract.md)
+- [FSA invocation schema](schemas/fsa-invocation.schema.json)
+- [FSA report envelope schema](schemas/fsa-report-envelope.schema.json)
 - [Parity semantics](docs/parity-model.md)
 - [Authorization and safety](docs/safety-and-authorization.md)
 - [Roadmap](docs/roadmap.md)
