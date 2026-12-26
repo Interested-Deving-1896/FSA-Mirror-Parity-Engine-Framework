@@ -1,28 +1,28 @@
 # Roadmap
 
-## Phase 1 — completed foundation in this branch
+## Phase 1 — completed foundation
 - [x] Provider-neutral snapshot and policy schemas
-- [x] GitLab adapter registration pinned to the requested branch and verified immutable source commit
+- [x] GitLab adapter registration pinned to requested repository/branch; immutable source commit audited
 - [x] Offline deterministic digest/authority comparison
 - [x] Fixture tests for equal, divergent, incomplete, and ambiguous authority
-- [x] Minimum observation quorum counts distinct providers, not repeated rows
+- [x] Distinct-provider quorum
 - [x] Read-only CI validation
 
 ## Phase 2 — adapter verification and read-only discovery
-- [ ] Resolve and record immutable GitLab adapter source commit
-- [ ] Review complete adapter source tree and capability inventory
+- [x] Define offline GitLab evidence envelope with pagination/completeness, provenance, and explicit errors
+- [x] Add complete and partial capture fixtures and offline normalization/redaction tests
 - [ ] Implement bounded GitLab read-only collector behind explicit opt-in
-- [ ] Add pagination completeness, freshness, redaction, and API error fixtures
-- [x] Verify policy and valid snapshot schemas with JSON Schema validator in CI
+- [ ] Add live-collector API error, rate-limit, timeout, and freshness fixtures
+- [ ] Independent review of adapter source and collector threat model
 
 ## Phase 3 — parity and reconciliation planning
-- [ ] Add origin/ancestry graph and echo-loop signals
+- [ ] Add origin/ancestry graph and echo-loop signals, reusing FSA signals where available
 - [ ] Add branch/tag/release metadata parity with explicit object-specific digest rules
 - [ ] Add deterministic offline reconciliation plans (no apply)
 - [ ] Add status-check/report integration and audit artifact retention policy
 
 ## Phase 4 — FSA integration
-- [x] Define versioned FSA-MPEF invocation/report contract v1 (schemas and offline fixtures/tests)
+- [x] Define versioned FSA-MPEF invocation/report contract v1
 - [ ] Integrate read-only report consumption into FSA without replacing existing mirror workflows
 - [ ] Add cross-repository contract and end-to-end fixtures
 
@@ -32,4 +32,4 @@
 - [ ] Dedicated test environment and end-to-end evidence
 - [ ] No production activation until separately authorized
 
-Future providers are not enabled by this roadmap entry.
+Live provider access, provider writes, mirror propagation, conflict resolution, and production activation remain gated and disabled.
