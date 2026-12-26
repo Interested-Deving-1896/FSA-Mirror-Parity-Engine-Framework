@@ -18,12 +18,40 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          ref: dev/gitlab-first-parity-foundation
-          fetch-depth: 1
-          persist-credentials: false
+      # This repository uses Git's SHA-256 object format. actions/checkout
+      # currently initializes SHA-1 repositories and cannot fetch it.
+      # Download GitHub's generated source archive instead; no Git metadata
+      # or credentials are persisted in the workspace.
+      - name: Download source archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
+          GH_API_URL: ${{ github.api_url }}
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/mpef-source.tar.gz"
+          curl --fail --location --retry 3 \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            "${GH_API_URL}/repos/${GH_REPOSITORY}/tarball/dev/gitlab-first-parity-foundation" \
+            -o "$archive"
+          python3 - "$archive" "$GITHUB_WORKSPACE" <<'PY'
+          import sys
+          import tarfile
+          from pathlib import Path
+
+          archive, destination = sys.argv[1], Path(sys.argv[2])
+          destination.mkdir(parents=True, exist_ok=True)
+          with tarfile.open(archive, "r:gz") as bundle:
+              bundle.extractall(destination, filter="data")
+          roots = list(destination.iterdir())
+          if len(roots) != 1 or not roots[0].is_dir():
+              raise SystemExit("Unexpected GitHub source archive layout")
+          root = roots[0]
+          for item in root.iterdir():
+              item.rename(destination / item.name)
+          root.rmdir()
+          PY
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
