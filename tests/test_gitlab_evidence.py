@@ -1,5 +1,6 @@
 import json
 import unittest
+from jsonschema import Draft202012Validator
 from pathlib import Path
 from fsa_mpef.gitlab_evidence import redact, to_observations, validate_evidence
 
@@ -8,6 +9,17 @@ def fixture(name):
     return json.loads((ROOT / "fixtures" / name).read_text(encoding="utf-8"))
 
 class GitLabEvidenceTests(unittest.TestCase):
+    def test_schema_accepts_complete_and_partial_fixtures(self):
+        schema = json.loads((ROOT.parent / "schemas" / "gitlab-evidence-envelope.schema.json").read_text(encoding="utf-8"))
+        validator = Draft202012Validator(schema)
+        self.assertEqual(list(validator.iter_errors(fixture("gitlab-evidence-complete.json"))), [])
+        self.assertEqual(list(validator.iter_errors(fixture("gitlab-evidence-partial.json"))), [])
+
+    def test_schema_rejects_complete_capture_with_more_pages(self):
+        schema = json.loads((ROOT.parent / "schemas" / "gitlab-evidence-envelope.schema.json").read_text(encoding="utf-8"))
+        evidence = fixture("gitlab-evidence-complete.json")
+        evidence["pagination"]["has_more"] = True
+        self.assertTrue(list(Draft202012Validator(schema).iter_errors(evidence)))
     def test_complete_fixture_normalizes_with_provenance(self):
         evidence = fixture("gitlab-evidence-complete.json")
         self.assertEqual(validate_evidence(evidence), [])
