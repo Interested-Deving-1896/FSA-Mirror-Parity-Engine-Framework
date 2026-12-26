@@ -16,7 +16,7 @@
 - [ ] Independent review of adapter source and collector threat model
 
 ## Phase 3 — parity and reconciliation planning
-- [ ] Add origin/ancestry graph and echo-loop signals, reusing FSA signals where available
+- [x] Add offline origin-chain graph and echo-loop signals; document FSA evidence reuse boundary
 - [ ] Add branch/tag/release metadata parity with explicit object-specific digest rules
 - [ ] Add deterministic offline reconciliation plans (no apply)
 - [ ] Add status-check/report integration and audit artifact retention policy
