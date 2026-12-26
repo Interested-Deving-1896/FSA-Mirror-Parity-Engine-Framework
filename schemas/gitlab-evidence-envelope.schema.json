@@ -27,8 +27,14 @@
     }}},
     "errors": {"type": "array", "items": {"type": "object"}}
   },
-  "allOf": [{"if": {"properties": {"collection_status": {"const": "complete"}}}, "then": {"properties": {
-    "pagination": {"properties": {"pages_fetched": {"minimum": 1}, "has_more": {"const": false}},
-    "errors": {"maxItems": 0}
-  }}}]
+  "allOf": [{
+    "if": {"properties": {"collection_status": {"const": "complete"}}},
+    "then": {"properties": {
+      "pagination": {"properties": {
+        "pages_fetched": {"minimum": 1},
+        "has_more": {"const": false}
+      }},
+      "errors": {"maxItems": 0}
+    }}
+  }]
 }
