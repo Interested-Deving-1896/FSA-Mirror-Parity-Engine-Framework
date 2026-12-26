@@ -1,7 +1,7 @@
 # FSA-MPEF invocation and report contract
 
 **Contract version:** 1.0  
-**Status:** defined; fixture-only; not yet integrated into FSA runtime.
+**Status:** v1 schemas and offline runtime boundary implemented; FSA runtime integration remains pending.
 
 ## Purpose
 
@@ -40,4 +40,4 @@ Version 1.0 is intentionally narrow. Breaking changes require a new contract ver
 
 ## Current implementation boundary
 
-This increment defines schemas, fixtures, and conformance tests only. It does not add an FSA caller, network service, GitLab collector, credential path, workflow dispatch, or provider mutation.
+The Python `fsa_mpef.invocation.invoke()` entry point enforces the v1 operation, fixed offline mode, caller identity, false authorization flags, and safe policy invariants before calling the existing offline engine. It returns a correlated report envelope with fail-closed safety flags. Runtime tests validate the generated envelope against the published response schema and exercise rejection of unsafe requests. The caller remains responsible for validating the complete request (including nested schemas) before invoking the library. This is still a local library boundary: no FSA runtime caller, network service, GitLab collector, credential path, workflow dispatch, or provider mutation has been added.
