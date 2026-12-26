@@ -24,6 +24,8 @@ def analyze_origin_graph(evidence: dict[str, Any]) -> dict[str, Any]:
         raise ValueError("edges must be an array")
 
     findings = []
+    if not edges:
+        findings.append({"status": "incomplete", "missing": ["edges:non_empty"]})
     normalized = []
     for index, edge in enumerate(edges):
         if not isinstance(edge, dict):
