@@ -41,7 +41,7 @@ FSA remains responsible for orchestration, authorization, and existing mirror-ch
 
 ## Quick start
 
-Requires Python 3.11+; runtime and tests use only the standard library.
+Requires Python 3.11+. The runtime uses only the standard library; schema/conformance tests require `jsonschema` (`python -m pip install 'jsonschema>=4.22,<5'`).
 
 ```sh
 python3 -m unittest discover -s tests -v
