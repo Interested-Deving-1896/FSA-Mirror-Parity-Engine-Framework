@@ -33,7 +33,7 @@ jobs:
           curl --fail --location --retry 3 \
             -H "Authorization: Bearer ${GH_TOKEN}" \
             -H "Accept: application/vnd.github+json" \
-            "${GH_API_URL}/repos/${GH_REPOSITORY}/tarball/dev/gitlab-first-parity-foundation" \
+            "${GH_API_URL}/repos/${GH_REPOSITORY}/tarball/${GITHUB_SHA}" \
             -o "$archive"
           python3 - "$archive" "$GITHUB_WORKSPACE" <<'PY'
           import sys
