@@ -22,7 +22,7 @@
 - [ ] Add status-check/report integration and audit artifact retention policy
 
 ## Phase 4 — FSA integration
-- [ ] Define versioned FSA-MPEF invocation contract
+- [x] Define versioned FSA-MPEF invocation/report contract v1 (schemas and offline fixtures/tests)
 - [ ] Integrate read-only report consumption into FSA without replacing existing mirror workflows
 - [ ] Add cross-repository contract and end-to-end fixtures
 
