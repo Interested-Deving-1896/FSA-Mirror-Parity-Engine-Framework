@@ -11,6 +11,7 @@
 ## Phase 2 — adapter verification and read-only discovery
 - [x] Define offline GitLab evidence envelope with pagination/completeness, provenance, and explicit errors
 - [x] Add complete and partial capture fixtures and offline normalization/redaction tests
+- [x] Define deny-by-default offline collector admission policy and inert request-intent planner
 - [ ] Implement bounded GitLab read-only collector behind explicit opt-in
 - [ ] Add live-collector API error, rate-limit, timeout, and freshness fixtures
 - [ ] Independent review of adapter source and collector threat model
