@@ -5,9 +5,18 @@ This module deliberately has no HTTP client, credential loader, or execution pat
 from __future__ import annotations
 
 from typing import Any
+import re
 
 _ALLOWED_RESOURCES = {"projects", "repository_branches", "repository_tags", "repository_commits"}
 _REQUIRED_BOUNDS = {"max_pages", "per_page", "timeout_seconds", "max_response_bytes", "max_retries"}
+_HOST_LABEL = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$")
+
+
+def _valid_host(host: Any) -> bool:
+    """Accept DNS hostnames only; reject schemes, paths, ports, and URL fragments."""
+    return isinstance(host, str) and len(host) <= 253 and "." in host and all(
+        _HOST_LABEL.fullmatch(label) is not None for label in host.split(".")
+    )
 
 
 def validate_collector_policy(policy: dict[str, Any]) -> list[str]:
@@ -20,7 +29,7 @@ def validate_collector_policy(policy: dict[str, Any]) -> list[str]:
     if policy.get("provider_id") != "gitlab":
         errors.append("provider_id_must_be_gitlab")
     hosts = policy.get("allowed_hosts")
-    if not isinstance(hosts, list) or not hosts or any(not isinstance(h, str) or not h for h in hosts):
+    if not isinstance(hosts, list) or not hosts or any(not _valid_host(h) for h in hosts):
         errors.append("allowed_hosts_must_be_nonempty_strings")
     projects = policy.get("project_allowlist")
     if not isinstance(projects, list) or not projects or any(not isinstance(p, str) or not p or p.startswith("/") or p.endswith("/") for p in projects):
@@ -56,7 +65,8 @@ def build_collection_plan(policy: dict[str, Any]) -> dict[str, Any]:
     if errors:
         raise ValueError("invalid collector policy: " + ", ".join(errors))
     intents = [
-        {"method": "GET", "project_path": project, "resource": resource}
+        {"method": "GET", "host": host, "project_path": project, "resource": resource}
+        for host in sorted(set(policy["allowed_hosts"]))
         for project in sorted(set(policy["project_allowlist"]))
         for resource in sorted(set(policy["resources"]))
     ]
