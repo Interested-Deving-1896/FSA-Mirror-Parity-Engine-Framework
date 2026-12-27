@@ -62,6 +62,8 @@ The commands read local JSON only. The planner emits a report-only review plan w
 - [Adapter contract](docs/adapter-contract.md)
 - [GitLab evidence envelope](docs/gitlab-evidence-contract.md)
 - [GitLab evidence schema](schemas/gitlab-evidence-envelope.schema.json)
+- [GitLab collector admission contract (offline dry-run only)](docs/gitlab-collector-admission.md)
+- [GitLab collector policy schema](schemas/gitlab-collector-policy.schema.json)
 - [Branch/tag/release metadata parity](docs/object-metadata-parity.md)
 - [Object metadata evidence schema](schemas/object-metadata-evidence.schema.json)
 - [Offline reconciliation planning](docs/reconciliation-planning.md)
