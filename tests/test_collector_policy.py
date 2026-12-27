@@ -29,6 +29,7 @@ class CollectorPolicyTests(unittest.TestCase):
         self.assertFalse(first["mutations_performed"])
         self.assertEqual(first["request_intent_count"], 2)
         self.assertTrue(all(item["method"] == "GET" for item in first["request_intents"]))
+        self.assertTrue(all(item["host"] == "gitlab.com" for item in first["request_intents"]))
 
     def test_execution_or_authorization_cannot_be_enabled(self):
         for field in ("execution_enabled", "authorization_granted", "redirects_allowed"):
@@ -58,6 +59,11 @@ class CollectorPolicyTests(unittest.TestCase):
         errors = validate_collector_policy(policy)
         self.assertIn("project_allowlist_must_be_nonempty_paths", errors)
         self.assertIn("resources_must_be_allowlisted", errors)
+
+    def test_host_allowlist_rejects_urls_and_malformed_hosts(self):
+        policy = fixture()
+        policy["allowed_hosts"] = ["https://gitlab.com/api/v4", "gitlab..example"]
+        self.assertIn("allowed_hosts_must_be_nonempty_strings", validate_collector_policy(policy))
 
 
 if __name__ == "__main__":
