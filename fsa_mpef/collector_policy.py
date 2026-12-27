@@ -26,7 +26,7 @@ def validate_collector_policy(policy: dict[str, Any]) -> list[str]:
     if not isinstance(projects, list) or not projects or any(not isinstance(p, str) or not p or p.startswith("/") or p.endswith("/") for p in projects):
         errors.append("project_allowlist_must_be_nonempty_paths")
     resources = policy.get("resources")
-    if not isinstance(resources, list) or not resources or any(r not in _ALLOWED_RESOURCES for r in resources):
+    if not isinstance(resources, list) or not resources or any(not isinstance(r, str) or r not in _ALLOWED_RESOURCES for r in resources):
         errors.append("resources_must_be_allowlisted")
     bounds = policy.get("bounds")
     if not isinstance(bounds, dict):
