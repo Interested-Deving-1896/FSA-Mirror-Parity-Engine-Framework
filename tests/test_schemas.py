@@ -3,6 +3,7 @@ import unittest
 from pathlib import Path
 
 from jsonschema import Draft202012Validator
+from fsa_mpef.reconciliation import create_reconciliation_plan
 
 ROOT = Path(__file__).parent.parent
 
@@ -23,6 +24,15 @@ class SchemaTests(unittest.TestCase):
         instance = load("tests/fixtures/gitlab-parity-example.json")
         Draft202012Validator.check_schema(schema)
         Draft202012Validator(schema).validate(instance)
+
+    def test_reconciliation_plan_schema_and_fixtures(self):
+        schema = load("schemas/reconciliation-plan.schema.json")
+        Draft202012Validator.check_schema(schema)
+        report = load("tests/fixtures/reconciliation-divergent-report.json")
+        plan = create_reconciliation_plan([report])
+        Draft202012Validator(schema).validate(plan)
+        self.assertEqual(plan["actions"], [])
+        self.assertFalse(plan["apply_capable"])
 
     def test_gitlab_adapter_is_immutable_pinned_and_fail_closed(self):
         adapter = load("adapters/git-platforms/gitlab/adapter.json")

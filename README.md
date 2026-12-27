@@ -16,6 +16,7 @@ FSA-MPEF separates platform-neutral parity logic from provider-specific adapters
 - deterministic offline comparison of repository/ref observations;
 - fixture-backed evidence normalization with pagination completeness, provenance, and key-based credential redaction;
 - offline branch/tag/release metadata comparison with canonical metadata SHA-256 digests and object-ID provenance separation;
+- deterministic offline reconciliation planning that emits human-review recommendations only;
 - fail-closed handling of missing authority, incomplete evidence, and conflicting digests;
 - read-only CI validation.
 
@@ -29,7 +30,7 @@ Fork-Sync-All (orchestrator / policy authority)
                   v
       FSA-MPEF provider-neutral core
        |         |          |
-   contracts  parity     report/planner
+   contracts  parity    review planner
        |
        v
   Git-platform adapter contract
@@ -49,9 +50,11 @@ python3 -m unittest discover -s tests -v
 python3 -m fsa_mpef.cli compare \
   --snapshot tests/fixtures/gitlab-parity-example.json \
   --policy config/parity-policy.json
+python3 -m fsa_mpef.cli plan \
+  --report tests/fixtures/reconciliation-divergent-report.json
 ```
 
-The command reads local JSON only and emits a report. It never contacts a provider or applies a plan.
+The commands read local JSON only. The planner emits a report-only review plan with no executable actions and cannot apply changes.
 
 ## Key contracts
 
@@ -61,6 +64,8 @@ The command reads local JSON only and emits a report. It never contacts a provid
 - [GitLab evidence schema](schemas/gitlab-evidence-envelope.schema.json)
 - [Branch/tag/release metadata parity](docs/object-metadata-parity.md)
 - [Object metadata evidence schema](schemas/object-metadata-evidence.schema.json)
+- [Offline reconciliation planning](docs/reconciliation-planning.md)
+- [Reconciliation plan schema](schemas/reconciliation-plan.schema.json)
 - [FSA invocation/report contract v1](docs/fsa-invocation-contract.md)
 - [FSA invocation schema](schemas/fsa-invocation.schema.json)
 - [FSA report envelope schema](schemas/fsa-report-envelope.schema.json)
@@ -88,7 +93,6 @@ No status implies that a real remote mirror has been inspected unless the report
 ## Development
 
 Run tests with `python3 -m unittest discover -s tests -v`. Contributions should add fixtures for new behavior, preserve deterministic output, avoid provider credentials, and keep provider writes disabled until separately authorized and reviewed.
-
 
 ## Origin-chain and echo-loop evidence
 
