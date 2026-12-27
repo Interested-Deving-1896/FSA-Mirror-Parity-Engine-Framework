@@ -17,7 +17,7 @@
 
 ## Phase 3 — parity and reconciliation planning
 - [x] Add offline origin-chain graph and echo-loop signals; document FSA evidence reuse boundary
-- [ ] Add branch/tag/release metadata parity with explicit object-specific digest rules
+- [x] Add offline branch/tag/release metadata parity with explicit object-specific digest rules
 - [ ] Add deterministic offline reconciliation plans (no apply)
 - [ ] Add status-check/report integration and audit artifact retention policy
 

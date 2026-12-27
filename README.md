@@ -15,6 +15,7 @@ FSA-MPEF separates platform-neutral parity logic from provider-specific adapters
 - a GitLab adapter registration tied to the audited source repository and branch;
 - deterministic offline comparison of repository/ref observations;
 - fixture-backed evidence normalization with pagination completeness, provenance, and key-based credential redaction;
+- offline branch/tag/release metadata comparison with canonical metadata SHA-256 digests and object-ID provenance separation;
 - fail-closed handling of missing authority, incomplete evidence, and conflicting digests;
 - read-only CI validation.
 
@@ -58,6 +59,8 @@ The command reads local JSON only and emits a report. It never contacts a provid
 - [Adapter contract](docs/adapter-contract.md)
 - [GitLab evidence envelope](docs/gitlab-evidence-contract.md)
 - [GitLab evidence schema](schemas/gitlab-evidence-envelope.schema.json)
+- [Branch/tag/release metadata parity](docs/object-metadata-parity.md)
+- [Object metadata evidence schema](schemas/object-metadata-evidence.schema.json)
 - [FSA invocation/report contract v1](docs/fsa-invocation-contract.md)
 - [FSA invocation schema](schemas/fsa-invocation.schema.json)
 - [FSA report envelope schema](schemas/fsa-report-envelope.schema.json)

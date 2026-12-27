@@ -1,0 +1,1 @@
+{"schema_version":"1.0","evidence_id":"metadata-incomplete-001","records":[{"provider_id":"github","host":"github.com","namespace":"team","repository":"repo","object_type":"branch","name":"main","metadata":{"target_commit":"abc"}},{"provider_id":"gitlab","host":"gitlab.com","namespace":"team","repository":"repo","object_type":"unknown","name":"main","metadata":{}}]}
