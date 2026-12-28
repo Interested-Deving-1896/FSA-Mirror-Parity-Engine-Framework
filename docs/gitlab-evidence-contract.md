@@ -18,7 +18,7 @@ A Git commit ID is provenance metadata, not a content digest. The adapter requir
 
 ## Redaction
 
-The offline redact helper recursively removes common credential fields before evidence is persisted or displayed. A future collector must additionally redact secrets embedded in URLs, headers, error bodies, and provider-specific response fields. Key-based redaction alone is insufficient.
+The offline redact helper recursively removes common credential fields and sanitizes recognized inline authorization values, GitLab/GitHub token formats, URL user-info, and sensitive URL query parameters before evidence is persisted or displayed. It preserves unrelated URL query parameters. This is defense in depth, not a guarantee that arbitrary proprietary or unknown secret formats are detected; collectors must still avoid capturing credentials in the first place and must apply provider-specific review to error bodies and response fields.
 
 ## Bounded collection requirements (future, not implemented)
 
