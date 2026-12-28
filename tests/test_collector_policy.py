@@ -57,13 +57,33 @@ class CollectorPolicyTests(unittest.TestCase):
         policy["project_allowlist"] = []
         policy["resources"] = []
         errors = validate_collector_policy(policy)
-        self.assertIn("project_allowlist_must_be_nonempty_paths", errors)
+        self.assertIn("project_allowlist_must_be_namespace_project_paths", errors)
         self.assertIn("resources_must_be_allowlisted", errors)
 
     def test_host_allowlist_rejects_urls_and_malformed_hosts(self):
         policy = fixture()
         policy["allowed_hosts"] = ["https://gitlab.com/api/v4", "gitlab..example"]
         self.assertIn("allowed_hosts_must_be_nonempty_strings", validate_collector_policy(policy))
+
+    def test_project_allowlist_rejects_traversal_and_url_syntax(self):
+        for invalid_path in ("group/../project", "../project", "group/project/..", "group//project", "group/project?x=1", "group\\project", " group/project"):
+            policy = fixture()
+            policy["project_allowlist"] = [invalid_path]
+            self.assertIn("project_allowlist_must_be_namespace_project_paths", validate_collector_policy(policy), invalid_path)
+            with self.assertRaises(ValueError, msg=invalid_path):
+                build_collection_plan(policy)
+
+    def test_project_allowlist_requires_namespace_and_project(self):
+        for invalid_path in ("project", "/group/project", "group/project/"):
+            policy = fixture()
+            policy["project_allowlist"] = [invalid_path]
+            self.assertIn("project_allowlist_must_be_namespace_project_paths", validate_collector_policy(policy))
+
+    def test_boolean_values_are_not_accepted_as_integer_bounds(self):
+        for field in ("max_pages", "per_page", "timeout_seconds", "max_response_bytes", "max_retries"):
+            policy = fixture()
+            policy["bounds"][field] = True
+            self.assertIn(f"bound_{field}_out_of_range", validate_collector_policy(policy))
 
 
 if __name__ == "__main__":
