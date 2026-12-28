@@ -10,12 +10,24 @@ import re
 _ALLOWED_RESOURCES = {"projects", "repository_branches", "repository_tags", "repository_commits"}
 _REQUIRED_BOUNDS = {"max_pages", "per_page", "timeout_seconds", "max_response_bytes", "max_retries"}
 _HOST_LABEL = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$")
+_PROJECT_SEGMENT = re.compile(r"^[A-Za-z0-9_.-]+$")
 
 
 def _valid_host(host: Any) -> bool:
     """Accept DNS hostnames only; reject schemes, paths, ports, and URL fragments."""
     return isinstance(host, str) and len(host) <= 253 and "." in host and all(
         _HOST_LABEL.fullmatch(label) is not None for label in host.split(".")
+    )
+
+
+def _valid_project_path(path: Any) -> bool:
+    """Accept namespace/project slugs, not URL/path traversal syntax."""
+    if not isinstance(path, str) or not path or path != path.strip():
+        return False
+    segments = path.split("/")
+    return len(segments) >= 2 and all(
+        segment not in {".", ".."} and _PROJECT_SEGMENT.fullmatch(segment) is not None
+        for segment in segments
     )
 
 
@@ -32,8 +44,8 @@ def validate_collector_policy(policy: dict[str, Any]) -> list[str]:
     if not isinstance(hosts, list) or not hosts or any(not _valid_host(h) for h in hosts):
         errors.append("allowed_hosts_must_be_nonempty_strings")
     projects = policy.get("project_allowlist")
-    if not isinstance(projects, list) or not projects or any(not isinstance(p, str) or not p or p.startswith("/") or p.endswith("/") for p in projects):
-        errors.append("project_allowlist_must_be_nonempty_paths")
+    if not isinstance(projects, list) or not projects or any(not _valid_project_path(p) for p in projects):
+        errors.append("project_allowlist_must_be_namespace_project_paths")
     resources = policy.get("resources")
     if not isinstance(resources, list) or not resources or any(not isinstance(r, str) or r not in _ALLOWED_RESOURCES for r in resources):
         errors.append("resources_must_be_allowlisted")
