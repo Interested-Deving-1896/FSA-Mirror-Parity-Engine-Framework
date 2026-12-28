@@ -11,7 +11,7 @@ A provider-neutral framework for observing, comparing, validating, and planning 
 
 FSA-MPEF separates platform-neutral parity logic from provider-specific adapters. The implementation includes:
 
-- versioned observation snapshot, policy, FSA invocation, and captured GitLab evidence contracts;
+- versioned observation snapshot, policy, FSA invocation, cross-platform #1011 authorization, and captured GitLab evidence contracts;
 - a GitLab adapter registration tied to the audited source repository and branch;
 - deterministic offline comparison of repository/ref observations;
 - fixture-backed evidence normalization with pagination completeness, provenance, and key-based credential redaction;
@@ -73,6 +73,8 @@ The commands read local JSON only. The planner emits a report-only review plan w
 - [FSA report envelope schema](schemas/fsa-report-envelope.schema.json)
 - [Parity semantics](docs/parity-model.md)
 - [Authorization and safety](docs/safety-and-authorization.md)
+- [Cross-platform Global Authorization #1011 contract](docs/cross-platform-global-authorization.md)
+- [Global authorization decision schema](schemas/global-authorization-decision.schema.json)
 - [Roadmap](docs/roadmap.md)
 - [GitLab adapter registration](adapters/git-platforms/gitlab/adapter.json)
 - [Snapshot schema](schemas/parity-snapshot.schema.json)

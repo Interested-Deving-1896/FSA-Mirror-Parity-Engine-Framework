@@ -34,6 +34,28 @@ class SchemaTests(unittest.TestCase):
         self.assertEqual(plan["actions"], [])
         self.assertFalse(plan["apply_capable"])
 
+    def test_global_authorization_decision_schema_and_denied_fixture(self):
+        schema = load("schemas/global-authorization-decision.schema.json")
+        fixture = load("tests/fixtures/global-authorization-denied.json")
+        Draft202012Validator.check_schema(schema)
+        Draft202012Validator(schema).validate(fixture)
+        self.assertEqual(fixture["policy"]["issue"], 1011)
+        self.assertEqual(fixture["decision"], "deny")
+        self.assertEqual(fixture["operation"]["scope"]["direction"], "source_to_destination")
+        self.assertEqual(fixture["operation"]["platform"]["provider"], "gitlab")
+        self.assertEqual(fixture["operation"]["scope"]["destination"]["provider"], "github")
+
+    def test_global_authorization_schema_rejects_ambiguous_or_broadened_decision(self):
+        schema = load("schemas/global-authorization-decision.schema.json")
+        fixture = load("tests/fixtures/global-authorization-denied.json")
+        fixture["operation"]["scope"]["direction"] = "unrestricted"
+        with self.assertRaises(Exception):
+            Draft202012Validator(schema).validate(fixture)
+        fixture = load("tests/fixtures/global-authorization-denied.json")
+        fixture["operation"]["plan_sha256"] = "not-a-digest"
+        with self.assertRaises(Exception):
+            Draft202012Validator(schema).validate(fixture)
+
     def test_gitlab_adapter_is_immutable_pinned_and_fail_closed(self):
         adapter = load("adapters/git-platforms/gitlab/adapter.json")
         self.assertEqual(adapter["source"]["branch"], "unified/osp-ooc-global-root")

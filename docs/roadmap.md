@@ -24,11 +24,13 @@
 
 ## Phase 4 — FSA integration
 - [x] Define versioned FSA-MPEF invocation/report contract v1
+- [x] Define offline cross-platform #1011 authorization decision schema and deny fixture
+- [ ] Integrate FSA Global Authorization Gate decision checks at every provider writer boundary
 - [ ] Integrate read-only report consumption into FSA without replacing existing mirror workflows
 - [ ] Add cross-repository contract and end-to-end fixtures
 
 ## Phase 5 — separately authorized controlled operations
-- [ ] Threat model and independent review
+- [ ] Threat model and independent review of the cross-platform authorization contract, gate, and provider enforcement adapters
 - [ ] Explicit per-operation approval, idempotency, checkpoints, rollback, and conflict policy
 - [ ] Dedicated test environment and end-to-end evidence
 - [ ] No production activation until separately authorized
