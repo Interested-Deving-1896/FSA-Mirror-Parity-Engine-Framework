@@ -9,7 +9,7 @@
     "schema_version": {"const": "1.0"},
     "provider_id": {"const": "gitlab"},
     "allowed_hosts": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
-    "project_allowlist": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1, "pattern": "^[^/].*[^/]$"}},
+    "project_allowlist": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "pattern": "^(?!/)(?!.*//)(?!.*(?:^|/)\\.\\.?(/|$))[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)+$"}},
     "resources": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"enum": ["projects", "repository_branches", "repository_tags", "repository_commits"]}},
     "bounds": {
       "type": "object", "additionalProperties": false,
