@@ -49,6 +49,21 @@ class GitLabEvidenceTests(unittest.TestCase):
         del evidence["records"][0]["sha256"]
         with self.assertRaisesRegex(ValueError, "sha256"): to_observations(evidence)
 
+    def test_redaction_covers_inline_headers_urls_and_provider_tokens(self):
+        value = {
+            "headers": {"PRIVATE-TOKEN": "secret-value", "X-Gitlab-Token": "another-secret"},
+            "message": "Authorization: Bearer abc.def_123 and PRIVATE-TOKEN=rawsecret",
+            "url": "https://user:password@example.test/api?private_token=querysecret&per_page=20",
+            "details": ["https://example.test/?job-token=jobsecret", "glpat-abcdefgh12345678"],
+        }
+        safe = redact(value)
+        serialized = json.dumps(safe)
+        for secret in ("secret-value", "another-secret", "abc.def_123", "rawsecret",
+                       "password", "querysecret", "jobsecret", "glpat-abcdefgh12345678"):
+            self.assertNotIn(secret, serialized)
+        self.assertIn("per_page=20", safe["url"])
+        self.assertEqual(value["headers"]["PRIVATE-TOKEN"], "secret-value")
+
     def test_redaction_is_recursive_and_non_mutating(self):
         value = {"private_token": "secret", "nested": {"Authorization": "Bearer secret", "ok": 1}}
         safe = redact(value)
