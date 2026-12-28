@@ -29,7 +29,7 @@ def _redact_string(value: str) -> str:
         value = pattern.sub(replacement, value)
 
     # Sanitize URL query parameters without changing unrelated query values.
-    url_pattern = re.compile(r"https?://[^\s<>\\"']+", re.IGNORECASE)
+    url_pattern = re.compile(r"""https?://[^\s<>\\\"']+""", re.IGNORECASE)
     def sanitize_url(match: re.Match[str]) -> str:
         raw = match.group(0)
         suffix = ""
