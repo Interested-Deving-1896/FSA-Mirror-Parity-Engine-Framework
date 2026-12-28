@@ -16,10 +16,10 @@ _SECRET_KEYS = {
 }
 _SECRET_QUERY_KEYS = _SECRET_KEYS | {"auth", "key", "signature", "sig"}
 _TEXT_SECRET_PATTERNS = (
-    (re.compile(r"(?i)\\b(Bearer|Basic)\\s+[A-Za-z0-9._~+/=-]+"), r"\\1 [REDACTED]"),
-    (re.compile(r"(?i)\\b(PRIVATE-TOKEN|JOB-TOKEN|X-GITLAB-TOKEN|Authorization)\\s*[:=]\\s*([^\\s,;]+)"), r"\\1: [REDACTED]"),
-    (re.compile(r"(?i)\\b(?:glpat-|gldt-|glrt-)[A-Za-z0-9_-]{8,}"), "[REDACTED]"),
-    (re.compile(r"(?i)\\bgh[pousr]_[A-Za-z0-9_]{20,}"), "[REDACTED]"),
+    (re.compile(r"(?i)\b(Bearer|Basic)\s+[A-Za-z0-9._~+/=-]+"), r"\1 [REDACTED]"),
+    (re.compile(r"(?i)\b(PRIVATE-TOKEN|JOB-TOKEN|X-GITLAB-TOKEN|Authorization)\s*[:=]\s*([^\s,;]+)"), r"\1: [REDACTED]"),
+    (re.compile(r"(?i)\b(?:glpat-|gldt-|glrt-)[A-Za-z0-9_-]{8,}"), "[REDACTED]"),
+    (re.compile(r"(?i)\bgh[pousr]_[A-Za-z0-9_]{20,}"), "[REDACTED]"),
 )
 
 
@@ -29,7 +29,7 @@ def _redact_string(value: str) -> str:
         value = pattern.sub(replacement, value)
 
     # Sanitize URL query parameters without changing unrelated query values.
-    url_pattern = re.compile(r"https?://[^\\s<>\\\"']+", re.IGNORECASE)
+    url_pattern = re.compile(r"https?://[^\s<>\\"']+", re.IGNORECASE)
     def sanitize_url(match: re.Match[str]) -> str:
         raw = match.group(0)
         suffix = ""
