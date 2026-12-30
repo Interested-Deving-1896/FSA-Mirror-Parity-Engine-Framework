@@ -48,20 +48,39 @@ class SchemaTests(unittest.TestCase):
     def test_global_authorization_schema_rejects_ambiguous_or_broadened_decision(self):
         schema = load("schemas/global-authorization-decision.schema.json")
         fixture = load("tests/fixtures/global-authorization-denied.json")
-        fixture["operation"]["scope"]["direction"] = "unrestricted"
-        with self.assertRaises(Exception):
-            Draft202012Validator(schema).validate(fixture)
-        fixture = load("tests/fixtures/global-authorization-denied.json")
-        fixture["operation"]["plan_sha256"] = "not-a-digest"
-        with self.assertRaises(Exception):
-            Draft202012Validator(schema).validate(fixture)
+        validator = Draft202012Validator(schema)
 
-    def test_gitlab_adapter_is_immutable_pinned_and_fail_closed(self):
+        broadened = json.loads(json.dumps(fixture))
+        broadened["operation"]["scope"]["direction"] = "unrestricted"
+        self.assertTrue(list(validator.iter_errors(broadened)))
+
+        malformed_digest = json.loads(json.dumps(fixture))
+        malformed_digest["operation"]["plan_sha256"] = "not-a-digest"
+        self.assertTrue(list(validator.iter_errors(malformed_digest)))
+
+        missing_actor = json.loads(json.dumps(fixture))
+        del missing_actor["operation"]["actor"]
+        self.assertTrue(list(validator.iter_errors(missing_actor)))
+
+        missing_signature_evidence = json.loads(json.dumps(fixture))
+        del missing_signature_evidence["evidence"]["signature_ref"]
+        self.assertTrue(list(validator.iter_errors(missing_signature_evidence)))
+
+        unexpected_authority_field = json.loads(json.dumps(fixture))
+        unexpected_authority_field["operation"]["unbounded_scope"] = True
+        self.assertTrue(list(validator.iter_errors(unexpected_authority_field)))
+
+    def test_gitlab_adapter_pin_is_immutable_but_not_misrepresented_as_audit_approval(self):
         adapter = load("adapters/git-platforms/gitlab/adapter.json")
-        self.assertEqual(adapter["source"]["branch"], "unified/osp-ooc-global-root")
-        self.assertEqual(adapter["source"]["immutable_commit"],
+        source = adapter["source"]
+        self.assertEqual(source["branch"], "unified/osp-ooc-global-root")
+        self.assertEqual(source["immutable_commit"],
+                         "a551b7f8d3b1d6a5d01921cbd499aea17a7a0688")
+        self.assertEqual(source["previously_reviewed_commit"],
                          "d971d675635b4ecea1bc2d84722bbe9161cb3d75")
         self.assertTrue(adapter["trust"]["source_commit_sha_verified"])
+        self.assertFalse(adapter["trust"]["source_commit_sha_audited"])
+        self.assertTrue(adapter["trust"]["requires_source_diff_review_before_live_execution"])
         self.assertFalse(adapter["execution"]["enabled"])
         self.assertTrue(adapter["execution"]["read_only"])
         self.assertTrue(adapter["execution"]["dry_run_only"])

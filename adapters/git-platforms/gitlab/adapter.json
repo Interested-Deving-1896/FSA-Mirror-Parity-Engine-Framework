@@ -7,8 +7,14 @@
     "repository": "Interested-Deving-1896/fork-sync-all-gitlab",
     "url": "https://github.com/Interested-Deving-1896/fork-sync-all-gitlab",
     "branch": "unified/osp-ooc-global-root",
-    "pin_kind": "branch+commit",
-    "immutable_commit": "d971d675635b4ecea1bc2d84722bbe9161cb3d75"
+    "pin_kind": "branch+immutable_commit",
+    "immutable_commit": "a551b7f8d3b1d6a5d01921cbd499aea17a7a0688",
+    "previously_reviewed_commit": "d971d675635b4ecea1bc2d84722bbe9161cb3d75",
+    "pin_observation": {
+      "source": "GitHub repository branch ref",
+      "observed_at": "2026-12-30",
+      "meaning": "The immutable commit object exists as the observed head of the named branch in the GitHub-hosted adapter repository; this is not a live GitLab observation or a security approval."
+    }
   },
   "initial_capabilities": [
     "repository_identity_contract",
@@ -30,7 +36,10 @@
   ],
   "trust": {
     "source_commit_sha_verified": true,
-    "requires_immutable_commit_before_live_execution": true
+    "source_commit_sha_audited": false,
+    "previously_reviewed_commit": "d971d675635b4ecea1bc2d84722bbe9161cb3d75",
+    "requires_immutable_commit_before_live_execution": true,
+    "requires_source_diff_review_before_live_execution": true
   },
   "execution": {
     "enabled": false,

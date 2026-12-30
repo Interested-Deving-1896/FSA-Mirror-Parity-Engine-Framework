@@ -1,8 +1,0 @@
-{
-  "schema_version": "1.0",
-  "snapshot_id": "fixture-divergent-001",
-  "observations": [
-    {"provider_id":"gitlab","identity":{"host":"gitlab.com","namespace":"group","repository":"demo","ref":"refs/heads/main"},"digest":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","authority":"fsa_canonical"},
-    {"provider_id":"github","identity":{"host":"gitlab.com","namespace":"group","repository":"demo","ref":"refs/heads/main"},"digest":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","authority":"fsa_canonical"}
-  ]
-}

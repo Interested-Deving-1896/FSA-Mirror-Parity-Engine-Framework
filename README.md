@@ -4,7 +4,9 @@ A provider-neutral framework for observing, comparing, validating, and planning 
 
 **Initial provider:** GitLab  
 **Adapter source:** [Interested-Deving-1896/fork-sync-all-gitlab](https://github.com/Interested-Deving-1896/fork-sync-all-gitlab)  
-**Pinned adapter branch:** unified/osp-ooc-global-root  
+**Pinned adapter branch:** `unified/osp-ooc-global-root`  
+**Pinned adapter commit:** `a551b7f8d3b1d6a5d01921cbd499aea17a7a0688`  
+**Previously reviewed adapter commit:** `d971d675635b4ecea1bc2d84722bbe9161cb3d75`  
 **Framework status:** foundational, offline-only implementation
 
 ## Scope
@@ -82,7 +84,7 @@ The commands read local JSON only. The planner emits a report-only review plan w
 
 ## Source pinning
 
-A branch is a movable Git ref, not an immutable content pin. Before any live adapter execution is considered, record and verify the source commit SHA and establish an update-review process. The source pin does not authorize execution.
+The adapter registration pins an immutable commit SHA as well as the requested branch. A branch is a movable Git ref and is not an immutable content pin. The current pin `a551b7f8d3b1d6a5d01921cbd499aea17a7a0688` was observed as the branch head in the GitHub-hosted adapter repository on 2026-12-30. The previous source audit was performed against `d971d675635b4ecea1bc2d84722bbe9161cb3d75`; the pin refresh does **not** claim that the newer commit has received the same source audit or independent review. Review the source diff and repeat the security audit before considering any live collector or execution. The pin itself does not authorize execution.
 
 ## Status vocabulary
 
