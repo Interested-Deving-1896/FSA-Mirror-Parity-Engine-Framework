@@ -89,6 +89,13 @@ class SchemaTests(unittest.TestCase):
         self.assertIn("repository_write", adapter["disabled_capabilities"])
         self.assertIn("pipeline_dispatch", adapter["disabled_capabilities"])
 
+    def test_refreshed_source_audit_records_template_propagation_blocker(self):
+        audit = (ROOT / "docs/gitlab-source-audit.md").read_text(encoding="utf-8")
+        self.assertIn("does not use the declared `MANIFEST_FILE`", audit)
+        self.assertIn("exact shell patterns", audit)
+        self.assertIn("not approved for live template propagation", audit)
+        self.assertIn("No source script was changed", audit)
+
 
 if __name__ == "__main__":
     unittest.main()
