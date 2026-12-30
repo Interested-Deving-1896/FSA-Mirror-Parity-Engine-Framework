@@ -1,0 +1,7 @@
+{
+  "schema_version": "1.0", "provider_id": "gitlab", "host": "gitlab.com",
+  "capture_id": "fixture-gitlab-capture-partial-001", "captured_at": "2026-12-26T20:00:00Z",
+  "collector_version": "fixture-only/1.0", "collection_status": "partial",
+  "pagination": {"pages_fetched": 1, "page_limit": 1, "has_more": true, "next_page": 2},
+  "records": [], "errors": [{"code": "rate_limited", "retryable": true, "http_status": 429}]
+}

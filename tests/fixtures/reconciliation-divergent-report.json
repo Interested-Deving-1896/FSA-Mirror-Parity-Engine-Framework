@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "engine": "fsa-mpef-offline-parity",
+  "snapshot_id": "fixture-divergent",
+  "overall_status": "divergent",
+  "provider_accessed": false,
+  "mutations_performed": false,
+  "execution_enabled": false,
+  "objects": [
+    {
+      "identity": {"host": "git.example", "namespace": "team", "repository": "project", "ref": "main"},
+      "providers": ["github", "gitlab"],
+      "status": "divergent",
+      "reason": "digest_mismatch"
+    }
+  ],
+  "findings": [],
+  "plan": {"actions": [], "automatic_conflict_resolution": false}
+}
