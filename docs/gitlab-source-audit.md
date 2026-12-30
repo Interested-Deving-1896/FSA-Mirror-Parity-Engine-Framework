@@ -32,6 +32,18 @@ The inspected tree contains:
 6. **Materialization is distinct from reconciliation.** The Python materializer fetches four named GitHub repository branch refs, records resolved commit IDs, preserves each source in its own namespace, records file digests/modes/symlinks/gitlinks/LFS pointers, and emits path/conflict/provenance reports. It does not choose a winning version. LFS payloads and submodule contents are not fetched.
 7. **No source execution occurred during the prior audit.** No GitLab pipeline, GitHub workflow in the adapter repository, shell script, cross-provider sync, mirror operation, OTA operation, or materialization workflow was triggered as part of that source review.
 
+## Preliminary findings from the refreshed source diff
+
+The 15-commit comparison from `d971d675635b4ecea1bc2d84722bbe9161cb3d75` to `a551b7f8d3b1d6a5d01921cbd499aea17a7a0688` reports a broad change set, including new CI workflows, materialized provider snapshots, synchronization scripts, OTA tooling, and tests. A focused read-only inspection of the new template propagation path identified a concrete unresolved issue:
+
+- `scripts/sync-template-gitlab.sh` builds its candidate list using `find . -type f`; it does not use the declared `MANIFEST_FILE` to enforce profile includes.
+- Its exclusion matcher uses exact shell patterns for several directory names (for example `DOCS/`, `tests/`, and `dep-graph/`) rather than recursive path globs. Nested files therefore do not reliably match those exclusions.
+- This can allow repository-specific or operational files to be included in consumer payloads if the write path is enabled. The script has dry-run and environment-variable gates, but those do not correct an overbroad payload selection.
+
+**Disposition:** the refreshed pin remains unaudited and is not approved for live template propagation. The required remediation is a manifest-driven allowlist, normalized path validation, recursive exclusions, per-consumer profile evaluation, and offline tests proving that operational material and unrelated project trees cannot enter the payload. No source script was changed as part of this documentation/contract-only remediation.
+
+This is a static source finding only. No script, workflow, GitLab pipeline, or provider endpoint was executed.
+
 ## Current MPEF decision
 
 The adapter registration now pins `a551b7f8d3b1d6a5d01921cbd499aea17a7a0688` as the immutable observed branch head, while preserving `d971d675635b4ecea1bc2d84722bbe9161cb3d75` as the previously reviewed source commit. The source diff between those commits must be reviewed before any live collector or execution is considered. The current adapter capability remains offline snapshot ingestion only. Live discovery, credential access, provider writes, ref writes, mirror creation/propagation, conflict resolution, and pipeline dispatch remain disabled.
