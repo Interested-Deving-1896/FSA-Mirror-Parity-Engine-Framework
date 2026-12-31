@@ -98,7 +98,6 @@ class SchemaTests(unittest.TestCase):
 
     def test_refreshed_gitlab_source_audit_captures_mutation_paths(self):
         audit = (ROOT / "docs/gitlab-source-audit.md").read_text(encoding="utf-8")
-        mirror = (ROOT.parent / "fork-sync-all-gitlab" / "scripts" / "mirror-chain-gitlab.sh")
         # The adapter source is audited from its immutable GitHub snapshot; do
         # not assume a sibling checkout exists in this repository's test job.
         self.assertIn("uses wildcard branch and tag refspecs with", audit)
