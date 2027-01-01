@@ -142,5 +142,24 @@ class SchemaTests(unittest.TestCase):
         self.assertIn("staged-union contract test only", audit)
         self.assertIn("no explicit job timeout", audit)
 
+
+    def test_template_propagation_manifest_and_recursive_exclusion_gaps_are_recorded(self):
+        script = (ROOT / "scripts/sync-template-gitlab.sh").read_text(encoding="utf-8")
+        audit = (ROOT / "docs/gitlab-source-audit.md").read_text(encoding="utf-8")
+        self.assertIn('MANIFEST_FILE="${MANIFEST_FILE:-config/template-manifest.yml}"', script)
+        self.assertIn('find . -type f', script)
+        self.assertIn('case "$path" in', script)
+        self.assertIn("The declared manifest is not enforced", audit)
+        self.assertIn("Directory exclusions are not recursive", audit)
+        self.assertIn("Per-file write failures are not reflected", audit)
+
+    def test_gitlab_api_token_destination_requires_explicit_origin_allowlist(self):
+        helper = (ROOT / "scripts/gl-api.sh").read_text(encoding="utf-8")
+        audit = (ROOT / "docs/gitlab-source-audit.md").read_text(encoding="utf-8")
+        self.assertIn('GITLAB_URL="${GITLAB_URL:-https://gitlab.com}"', helper)
+        self.assertIn('"PRIVATE-TOKEN: ${GITLAB_TOKEN}"', helper)
+        self.assertIn("explicit HTTPS scheme/host/port allowlist", audit)
+        self.assertIn("No template sync, GitLab API request, token use", audit)
+
 if __name__ == "__main__":
     unittest.main()
