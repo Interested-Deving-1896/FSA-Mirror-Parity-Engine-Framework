@@ -99,5 +99,12 @@ class SchemaTests(unittest.TestCase):
         self.assertIn("No adapter script, GitHub workflow, GitLab pipeline", audit)
 
 
+    def test_refreshed_workflow_and_credential_findings_are_recorded(self):
+        audit = (ROOT / "docs/gitlab-source-audit.md").read_text(encoding="utf-8")
+        self.assertIn("contents: write", audit)
+        self.assertIn("higher-precedence pipeline/project/group/instance variables", audit)
+        self.assertIn("trusted GitLab origin allowlist", audit)
+        self.assertIn("ota-opt-in", audit)
+
 if __name__ == "__main__":
     unittest.main()
