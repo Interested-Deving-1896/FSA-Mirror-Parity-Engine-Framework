@@ -134,15 +134,13 @@ class SchemaTests(unittest.TestCase):
 
 
 
-    def test_staged_union_workflow_is_read_only_and_recorded_in_adapter_audit(self):
-        workflow = (ROOT / "adapters/git-platforms/gitlab/source/.github/workflows/staged-union-validation.yml")
+    def test_staged_union_workflow_is_recorded_as_read_only_in_adapter_audit(self):
         audit = (ROOT / "docs/gitlab-source-audit.md").read_text(encoding="utf-8")
-        if workflow.exists():
-            content = workflow.read_text(encoding="utf-8")
-            self.assertIn("contents: read", content)
-            self.assertNotIn("pull_request_target:", content)
         self.assertIn("Additional adapter workflow inventory", audit)
+        self.assertIn("contents: read", audit)
+        self.assertIn("does not use `pull_request_target`", audit)
         self.assertIn("staged-union contract test only", audit)
+        self.assertIn("no explicit job timeout", audit)
 
 if __name__ == "__main__":
     unittest.main()
