@@ -52,3 +52,16 @@ The read-only comparison from `d971d675635b4ecea1bc2d84722bbe9161cb3d75` to pinn
 **Disposition:** the refreshed pin is not security-approved and none of these mutation paths may be activated by MPEF. MPEF remains offline snapshot analysis/recommendation-only. A future collector must be independently implemented as read-only with dedicated least-privilege credentials, endpoint allowlisting, pagination/response bounds, timeouts, safe redirect handling, secret redaction, and deterministic fixtures. Any writer must sit behind the canonical FSA #1011 cryptographic operation-bound decision and intercept every write path immediately before mutation. Mirror reconciliation additionally needs exact ref allowlists and non-force semantics; cross-provider changes should use an explicitly authorized review-branch/PR lifecycle rather than implicit default-branch writes.
 
 This is static source review only. No adapter script, GitHub workflow, GitLab pipeline, credential, or provider endpoint was executed.
+
+
+## Workflow and credential-boundary findings at the refreshed pin
+
+Additional read-only inspection of the same pinned source commit found:
+
+1. **Write-enabled materialization workflow:** `.github/workflows/materialize-global-unified-root.yml` runs on pushes to `unified/osp-ooc-global-root` and supports `workflow_dispatch`. It grants `contents: write` and `pull-requests: write`, then pushes a generated branch and opens a draft PR with `github.token`. This is a provider-write workflow, not an offline validation action. It was not dispatched.
+2. **GitLab CI dry-run override:** mutation-capable GitLab CI jobs set `DRY_RUN: "true"`, but this is a job default and can be overridden by higher-precedence pipeline/project/group/instance variables. The called scripts accept local live-write flags. The default therefore does not establish a fail-closed global authorization boundary.
+3. **Manual OTA opt-in write:** the web-triggered `ota-opt-in` job writes `.ota/config.yml`, commits it, and pushes with `GITLAB_TOKEN` when `ALLOW_OTA_OPT_IN=true`.
+4. **Credential destination is caller-selected:** `scripts/ota-payload-build-gitlab.py` constructs an HTTP Authorization extraheader for the host parsed from `target_url` without first requiring that host to match an explicit trusted GitLab origin allowlist. This creates a credential-disclosure risk under an untrusted/misconfigured target URL. Validate scheme, host, port, and redirects before attaching credentials; test that secrets never cross trusted-origin boundaries.
+5. **Materialization workflow side effects:** the materializer fetches remote branch refs and recreates its output directory; the enclosing workflow publishes a branch and PR. It is not a side-effect-free collector.
+
+These findings are static and do not establish that any pipeline ran. Keep workflow dispatch, pipeline-variable changes, protected variables, and all provider writes outside MPEF's offline snapshot-analysis capability. Any future activation requires canonical #1011 operation-bound authorization, immutable plan/head binding, complete writer interception, least-privilege token permissions, and trusted-origin enforcement.
