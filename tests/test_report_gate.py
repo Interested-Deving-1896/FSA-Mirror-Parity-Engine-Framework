@@ -63,6 +63,7 @@ class EvidenceAdmissionTests(unittest.TestCase):
     def test_invalid_age_bounds_boolean_and_unknown_schema_are_denied(self):
         self.assertIn("max_age_seconds_out_of_bounds", evaluate_evidence(fixture(), EXPECTED, now=NOW, max_age_seconds=True)["reasons"])
         self.assertIn("max_age_seconds_out_of_bounds", evaluate_evidence(fixture(), EXPECTED, now=NOW, max_age_seconds=86401)["reasons"])
+        self.assertIn("max_age_seconds_out_of_bounds", evaluate_evidence(fixture(), EXPECTED, now=NOW, max_age_seconds="bad")["reasons"])
         evidence = fixture()
         evidence["schema_version"] = "99.0"
         self.assertIn("unsupported_schema_version", evaluate_evidence(evidence, EXPECTED, now=NOW)["reasons"])
