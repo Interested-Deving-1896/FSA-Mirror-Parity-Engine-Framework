@@ -58,7 +58,7 @@ def evaluate_evidence(evidence: dict[str, Any], expected: dict[str, str], *, now
         age = (current.astimezone(timezone.utc) - captured).total_seconds()
         if age < -60:
             reasons.append("evidence_from_future")
-        elif age > max_age_seconds:
+        elif isinstance(max_age_seconds, int) and not isinstance(max_age_seconds, bool) and 1 <= max_age_seconds <= 86400 and age > max_age_seconds:
             reasons.append("evidence_stale")
     if reasons:
         return _denied(sorted(set(reasons)))
