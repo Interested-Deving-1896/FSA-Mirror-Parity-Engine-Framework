@@ -89,6 +89,15 @@ class SchemaTests(unittest.TestCase):
         self.assertIn("repository_write", adapter["disabled_capabilities"])
         self.assertIn("pipeline_dispatch", adapter["disabled_capabilities"])
 
+    def test_refreshed_gitlab_source_audit_captures_mutation_paths(self):
+        audit = (ROOT / "docs/gitlab-source-audit.md").read_text(encoding="utf-8")
+        self.assertIn("uses wildcard branch and tag refspecs with", audit)
+        self.assertIn("force-push an upstream branch over a fork branch", audit)
+        self.assertIn("GitHub contents PUT and GitLab file POST/PUT", audit)
+        self.assertIn("creates and pushes consumer OTA branches", audit)
+        self.assertIn("not security-approved", audit)
+        self.assertIn("No adapter script, GitHub workflow, GitLab pipeline", audit)
+
 
 if __name__ == "__main__":
     unittest.main()
