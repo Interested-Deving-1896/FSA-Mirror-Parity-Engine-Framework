@@ -93,3 +93,18 @@ The PR-event workflows are appropriate candidates for exact-head validation once
 The pinned adapter source also contains `.github/workflows/staged-union-validation.yml`. Static inspection shows a pull-request trigger limited to the staged integration branch and relevant paths, a push trigger for named validation branches, and explicit `contents: read` permissions. It runs the staged-union contract test only. It does not use `pull_request_target` or declare provider-write permissions in the inspected file.
 
 The workflow nevertheless uses floating `actions/checkout@v4` and `actions/setup-python@v5` references and has no explicit job timeout. Pin both actions to reviewed full SHAs and set a bounded timeout. This is a CI hardening item, not a live mutation path. It was not dispatched.
+
+
+## Template propagation and API-origin blockers
+
+A further read-only inspection of the pinned adapter's `scripts/sync-template-gitlab.sh`, `scripts/gl-api.sh`, and `config/template-manifest.yml` identified additional blockers to any future live collection or propagation:
+
+1. **The declared manifest is not enforced.** The GitLab template script sets `MANIFEST_FILE` but does not parse it or apply its profile include/exclude rules. It enumerates candidate payloads using `find . -type f`, so the manifest does not constrain what is eligible for propagation.
+2. **Directory exclusions are not recursive.** The helper uses shell `case` matching against entries such as `DOCS/`, `tests/`, and `node_modules/`. Those patterns do not match descendants such as `DOCS/guide.md` or `tests/test_case.py`. Operational docs, tests, and nested content can therefore enter the candidate set despite the stated exclusions.
+3. **The propagation scope is overbroad.** The candidate walk includes regular files across the working tree, with only a small set of direct exclusions. Because the script can create or replace consumer files on each consumer's default branch, an incorrect candidate set can propagate repository-specific or operational material.
+4. **The authenticated API origin is configurable.** `gl-api.sh` builds its API base from `GITLAB_URL` and sends `PRIVATE-TOKEN` to that origin without enforcing an explicit HTTPS scheme/host/port allowlist. A mistaken or compromised setting can send the credential to an unintended host. This is a static code-path finding; no request was made.
+5. **Per-file write failures are not reflected in the final failure count.** The template loop logs a failed file write but does not increment the declared `failed` counter for that error. The consumer may be counted as synced and the script may exit successfully despite incomplete propagation.
+
+**Required remediation before any future activation:** build candidates only from a validated manifest allowlist using a real YAML parser; normalize paths and reject absolute paths, traversal, symlink escapes, and special files; implement recursive exclusions; validate the authenticated API origin before sending credentials; and fail the consumer/job closed on any file-write error. Add deterministic tests for nested exclusions, unlisted files, malformed manifests, path/symlink attacks, untrusted API origins, and partial-write failures.
+
+No template sync, GitLab API request, token use, or provider write was executed. MPEF remains offline snapshot analysis/recommendation-only, and these findings do not grant execution authority.
