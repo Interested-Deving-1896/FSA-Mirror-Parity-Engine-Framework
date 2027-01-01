@@ -86,3 +86,10 @@ The following hardening items remain:
 4. **Manual trigger is not an authorization channel:** `validate.yml` includes `workflow_dispatch`, but the workflow is read-only by declared permissions. Dispatch remains outside the current offline-only scope; no workflow was dispatched during this audit.
 
 The PR-event workflows are appropriate candidates for exact-head validation once their branch divergence is reconciled through an explicitly authorized, reviewable process. At the time of this audit, no exact-head run or commit status was returned for PR #16. No test pass is claimed.
+
+
+## Additional adapter workflow inventory
+
+The pinned adapter source also contains `.github/workflows/staged-union-validation.yml`. Static inspection shows a pull-request trigger limited to the staged integration branch and relevant paths, a push trigger for named validation branches, and explicit `contents: read` permissions. It runs the staged-union contract test only. It does not use `pull_request_target` or declare provider-write permissions in the inspected file.
+
+The workflow nevertheless uses floating `actions/checkout@v4` and `actions/setup-python@v5` references and has no explicit job timeout. Pin both actions to reviewed full SHAs and set a bounded timeout. This is a CI hardening item, not a live mutation path. It was not dispatched.
