@@ -72,3 +72,17 @@ These findings are static and do not establish that any pipeline ran. Keep workf
 The pinned adapter's `.gitlab-ci.yml` also defines a `sync-to-github` job for default-branch changes to shared OTA registry/blocklist files, scheduled reconciliation, and manual web pipelines. It invokes `scripts/sync-variant-gitlab-to-github.sh`, which requires both `GH_TOKEN` and `GITLAB_TOKEN`; when `DRY_RUN=false` and `ALLOW_LIVE_WRITES=true`, it invokes `variant-merge.py` with `--allow-live-writes`. In the GitLab-to-GitHub direction, that script can update the GitHub default branch through the Contents API. The CI job's `DRY_RUN: "true"` is a default, not a non-bypassable authorization boundary.
 
 This is an additional cross-provider writer and credential-bearing workflow. It remains blocked from MPEF: do not schedule or dispatch it as collection. Future use requires the canonical FSA #1011 operation-bound decision, exact repository/ref/file/direction/plan binding, immediate pre-write verification, least-privilege credentials, and elimination of CI variable precedence as authorization. Static inspection only; no job, token, pipeline, or provider endpoint was executed.
+
+
+## MPEF validation workflow hardening observations
+
+Read-only inspection of the MPEF repository's current `.github/workflows/mpef-offline-validation.yml` and `.github/workflows/validate.yml` found both workflows explicitly grant only `contents: read`. Their jobs download a source archive for the exact `GITHUB_SHA`, then extract it using Python's `tarfile` data filter before running offline tests. This avoids the SHA-1 checkout limitation of this SHA-256-object-format repository.
+
+The following hardening items remain:
+
+1. **Authenticated redirect boundary:** both workflows pass a bearer `Authorization` header to the GitHub API tarball endpoint and use `curl --location`. The workflow does not itself validate the redirect destination against an explicit allowlist. This inspection does not establish that the token is forwarded to an untrusted host; it identifies the absence of an explicit destination policy and a regression test proving credential non-forwarding. Constrain expected redirect origins and test the redirect chain with a local fixture or equivalent deterministic harness.
+2. **Dependency reproducibility:** both workflows install `jsonschema>=4.22,<5`, which allows the resolved package version to change over time. Use a reviewed lock/pin (and hashes where practical) so the same source commit does not silently acquire a different test dependency.
+3. **Floating action reference:** `validate.yml` uses `actions/setup-python@v5`; pin it to a reviewed full commit SHA. The separate `mpef-offline-validation.yml` already uses a full SHA for that action.
+4. **Manual trigger is not an authorization channel:** `validate.yml` includes `workflow_dispatch`, but the workflow is read-only by declared permissions. Dispatch remains outside the current offline-only scope; no workflow was dispatched during this audit.
+
+The PR-event workflows are appropriate candidates for exact-head validation once their branch divergence is reconciled through an explicitly authorized, reviewable process. At the time of this audit, no exact-head run or commit status was returned for PR #16. No test pass is claimed.
