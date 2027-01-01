@@ -65,3 +65,10 @@ Additional read-only inspection of the same pinned source commit found:
 5. **Materialization workflow side effects:** the materializer fetches remote branch refs and recreates its output directory; the enclosing workflow publishes a branch and PR. It is not a side-effect-free collector.
 
 These findings are static and do not establish that any pipeline ran. Keep workflow dispatch, pipeline-variable changes, protected variables, and all provider writes outside MPEF's offline snapshot-analysis capability. Any future activation requires canonical #1011 operation-bound authorization, immutable plan/head binding, complete writer interception, least-privilege token permissions, and trusted-origin enforcement.
+
+
+## Additional cross-variant CI writer chain
+
+The pinned adapter's `.gitlab-ci.yml` also defines a `sync-to-github` job for default-branch changes to shared OTA registry/blocklist files, scheduled reconciliation, and manual web pipelines. It invokes `scripts/sync-variant-gitlab-to-github.sh`, which requires both `GH_TOKEN` and `GITLAB_TOKEN`; when `DRY_RUN=false` and `ALLOW_LIVE_WRITES=true`, it invokes `variant-merge.py` with `--allow-live-writes`. In the GitLab-to-GitHub direction, that script can update the GitHub default branch through the Contents API. The CI job's `DRY_RUN: "true"` is a default, not a non-bypassable authorization boundary.
+
+This is an additional cross-provider writer and credential-bearing workflow. It remains blocked from MPEF: do not schedule or dispatch it as collection. Future use requires the canonical FSA #1011 operation-bound decision, exact repository/ref/file/direction/plan binding, immediate pre-write verification, least-privilege credentials, and elimination of CI variable precedence as authorization. Static inspection only; no job, token, pipeline, or provider endpoint was executed.
