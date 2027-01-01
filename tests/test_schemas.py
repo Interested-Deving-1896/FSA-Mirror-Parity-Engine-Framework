@@ -116,5 +116,21 @@ class SchemaTests(unittest.TestCase):
         self.assertIn('DRY_RUN: "true"', audit)
         self.assertIn("no job, token, pipeline, or provider endpoint was executed", audit)
 
+
+
+    def test_mpef_validation_workflows_keep_read_only_permissions_and_record_hardening(self):
+        offline = (ROOT / ".github/workflows/mpef-offline-validation.yml").read_text(encoding="utf-8")
+        validate = (ROOT / ".github/workflows/validate.yml").read_text(encoding="utf-8")
+        audit = (ROOT / "docs/gitlab-source-audit.md").read_text(encoding="utf-8")
+        for workflow in (offline, validate):
+            self.assertIn("permissions:", workflow)
+            self.assertIn("contents: read", workflow)
+            self.assertIn("curl --fail --location --retry 3", workflow)
+            self.assertIn('Authorization: Bearer ${GH_TOKEN}', workflow)
+            self.assertIn('jsonschema>=4.22,<5', workflow)
+        self.assertIn("does not itself validate the redirect destination", audit)
+        self.assertIn("Dependency reproducibility", audit)
+        self.assertIn("No test pass is claimed", audit)
+
 if __name__ == "__main__":
     unittest.main()
