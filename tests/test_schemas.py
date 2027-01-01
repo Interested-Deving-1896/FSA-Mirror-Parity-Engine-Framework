@@ -108,3 +108,12 @@ class SchemaTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+    def test_cross_variant_ci_writer_is_captured_as_blocked(self):
+        audit = (ROOT / "docs/gitlab-source-audit.md").read_text(encoding="utf-8")
+        self.assertIn("sync-to-github", audit)
+        self.assertIn("GH_TOKEN", audit)
+        self.assertIn("GitHub default branch through the Contents API", audit)
+        self.assertIn("DRY_RUN: `"true"`", audit)
+        self.assertIn("no job, token, pipeline, or provider endpoint was executed", audit)
